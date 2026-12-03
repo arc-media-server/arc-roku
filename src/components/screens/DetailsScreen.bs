@@ -7,9 +7,11 @@ const RELATED_ROWS_Y = -560
 ' Leave a peek of the fifth episode in the season shelf, like Android TV.
 const EPISODE_CARD_WIDTH = 388
 const EPISODE_OVERVIEW_SPACE = 112
+' The About row's cards: three fit across beside the rail, the fourth scrolls in.
+const INFO_CARD = [540, 380]
 
 sub init()
-    m.global.observeField("hideSpoilers", "renderSummary")
+    m.global.observeField("hideSpoilers", "onHideSpoilers")
     initThemeMusic()
     m.backdrop = m.top.findNode("backdrop")
     m.logo = m.top.findNode("logo")
@@ -49,6 +51,12 @@ sub init()
     m.cardPanel.observeField("closed", "closeCardPanel")
     ' Live updates
     m.cardPanel.observeField("visible", "onLivePanelVisibility")
+end sub
+
+' Hide Spoilers changed: the overview at the top and the About card follow it.
+sub onHideSpoilers()
+    renderSummary()
+    buildRows()
 end sub
 
 sub onParams()
@@ -571,6 +579,11 @@ sub buildRows()
         end for
         specs.Push({ kind: "extra", title: tr("Trailers & Extras"), style: "thumb", cards: extras })
     end if
+    ' Last, as the Apple TV's: About, Details, Crew and Playback. The overview follows Hide Spoilers.
+    profile = valueOr(m.global.profile, {})
+    where = { serverName: m.global.serverName, profileName: profile.name }
+    info = infoCards(spoilerSafeItem(it, hideSpoilers()), where)
+    if info.Count() > 0 then specs.Push({ kind: "info", title: tr("About"), style: "info", cards: info })
     content = CreateObject("roSGNode", "ContentNode")
     sizes = []
     heights = []
@@ -591,7 +604,14 @@ sub buildRows()
         for each card in cards
             node = row.createChild("ContentNode")
             node.addFields(cardFields())
-            fillCard(node, card, spec.style)
+            if spec.kind = "info"
+                node.style = "info"
+                node.title = card.title
+                node.itemId = card.kind
+                node.addFields({ infoTitle: card.title, infoBody: card.body, infoLines: card.lines })
+            else
+                fillCard(node, card, spec.style)
+            end if
             if spec.kind = "season"
                 e = card.item
                 node.title = valueOr(e.title, "")
@@ -603,6 +623,10 @@ sub buildRows()
         end for
         size = cardSize(spec.style)
         height = cardRowHeight(spec.style)
+        if spec.kind = "info"
+            size = cardSlot(INFO_CARD[0], INFO_CARD[1])
+            height = INFO_CARD[1] + 70
+        end if
         if spec.kind = "season"
             size = cardSlot(EPISODE_CARD_WIDTH, size[1] + EPISODE_OVERVIEW_SPACE)
             height = height + EPISODE_OVERVIEW_SPACE
@@ -684,6 +708,9 @@ sub onEpisode()
         m.top.action = { go: "person", title: node.title, id: node.itemId }
     else if kind = "extra"
         m.top.action = { go: "playExtra", url: node.path, title: node.title, subtitle: m.item.title }
+    else if kind = "info"
+        ' The About row's cards are there to read: OK does nothing, as on the Apple TV.
+        return
     else
         m.top.action = { go: "open", id: node.itemId }
     end if

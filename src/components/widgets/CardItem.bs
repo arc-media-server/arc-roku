@@ -21,6 +21,10 @@ sub init()
     m.round = m.top.findNode("round")
     m.roundBlank = m.top.findNode("roundBlank")
     m.face = m.top.findNode("face")
+    m.panel = m.top.findNode("panel")
+    m.infoTitle = m.top.findNode("infoTitle")
+    m.infoBody = m.top.findNode("infoBody")
+    m.infoLines = m.top.findNode("infoLines")
     m.picture.setHttpAgent(m.top.getScene().getHttpAgent())
     m.face.setHttpAgent(m.top.getScene().getHttpAgent())
     m.logo.setHttpAgent(m.top.getScene().getHttpAgent())
@@ -43,6 +47,11 @@ sub onContent()
         m.picture.opacity = 0.45
         m.blank.opacity = 0.45
     end if
+    if c.style = "info"
+        fillInfo(c)
+        layout()
+        return
+    end if
     m.line1.text = c.title
     m.line2.text = c.line2
     backdrop = c.style = "backdrop"
@@ -58,6 +67,10 @@ end sub
 const PAD = 14
 ' How much a focused card grows, as arc-tv's (which grow 8%, with more room around them).
 const ZOOM = 0.06
+const INFO_ZOOM = 0.03
+' An info card's inside margin, and the width of its labels' column.
+const INFO_INSET = 28
+const INFO_LABEL = 170
 
 sub layout()
     c = m.top.itemContent
@@ -67,6 +80,15 @@ sub layout()
     topInset = 0
     if c <> invalid and c.topInset <> invalid then topInset = c.topInset
     m.card.translation = [PAD, topInset]
+    info = c <> invalid and c.style = "info"
+    for each n in [m.panel, m.infoTitle, m.infoLines]
+        n.visible = info
+    end for
+    m.infoBody.visible = info and m.infoBody.text <> ""
+    if info
+        layoutInfo(w, h)
+        return
+    end if
     ' "named" (people): a poster with the name and role under it.
     named = c <> invalid and c.style = "named"
     thumb = c <> invalid and (c.style = "thumb" or named)
@@ -198,7 +220,10 @@ sub onFocus()
     focus = m.top.focusPercent
     if m.top.itemHasFocus then focus = 1
     if not m.top.rowListHasFocus or not m.top.gridHasFocus then focus = 0
-    grow = 1 + ZOOM * focus
+    zoom = ZOOM
+    ' An info card is wide, so it grows less (the Apple TV's grow 4%).
+    if c <> invalid and c.style = "info" then zoom = INFO_ZOOM
+    grow = 1 + zoom * focus
     m.card.scale = [grow, grow]
     if c <> invalid and c.style = "named"
         m.ring.opacity = focus
@@ -206,4 +231,63 @@ sub onFocus()
         return
     end if
     m.edge.opacity = focus
+end sub
+
+' --- "info": a title page's About / Details / Crew / Playback card ---
+
+' fillInfo: the heading, then the overview (About) or a line per label and value. Values wrap to
+' a second line (a long file name); labels are muted, as the Apple TV's.
+sub fillInfo(c as object)
+    m.infoTitle.text = infoText(c.infoTitle)
+    m.infoBody.text = infoText(c.infoBody)
+    m.infoLines.removeChildrenIndex(m.infoLines.getChildCount(), 0)
+    lines = c.infoLines
+    if lines = invalid then lines = []
+    for each pair in lines
+        row = m.infoLines.createChild("LayoutGroup")
+        row.layoutDirection = "horiz"
+        row.itemSpacings = [12]
+        label = row.createChild("Label")
+        label.font = "font:SmallestSystemFont"
+        label.color = "0x9AA7A7FF"
+        label.text = pair.label
+        value = row.createChild("Label")
+        value.font = "font:SmallestBoldSystemFont"
+        value.color = "0xF0F4F4FF"
+        value.wrap = true
+        value.maxLines = 2
+        value.text = pair.value
+    end for
+end sub
+
+function infoText(v as dynamic) as string
+    if v = invalid then return ""
+    return v
+end function
+
+sub layoutInfo(w as float, h as float)
+    m.frame.visible = false
+    m.round.visible = false
+    m.ring.visible = false
+    for each n in [m.line1, m.line2, m.overview, m.strip, m.play, m.left, m.track, m.bar, m.tick]
+        n.visible = false
+    end for
+    m.panel.width = w
+    m.panel.height = h
+    inner = w - 2 * INFO_INSET
+    m.infoTitle.translation = [INFO_INSET, INFO_INSET - 4]
+    m.infoTitle.width = inner
+    m.infoBody.translation = [INFO_INSET, INFO_INSET + 52]
+    m.infoBody.width = inner
+    m.infoBody.height = h - INFO_INSET * 2 - 52
+    m.infoLines.translation = [INFO_INSET, INFO_INSET + 56]
+    for each row in m.infoLines.getChildren(-1, 0)
+        label = row.getChild(0)
+        value = row.getChild(1)
+        label.width = INFO_LABEL
+        value.width = inner - INFO_LABEL - 12
+    end for
+    m.edge.width = w
+    m.edge.height = h
+    m.card.scaleRotateCenter = [w / 2, h / 2]
 end sub

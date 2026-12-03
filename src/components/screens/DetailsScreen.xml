@@ -3,7 +3,8 @@
      genres, the overview, the year, length and quality badges, Starring and Director, the buttons
      (Play or Resume, Play from the beginning, Watched, Watchlist), then a show's season tabs over
      the chosen season's episodes (* on an episode: Mark Season as Watched, Shuffle Season), then rows:
-     the cast (round pictures), the collections it's in, More Like This and Trailers & Extras. -->
+     the cast (round pictures), the collections it's in, More Like This and Trailers & Extras, and
+     last the About row: About, Details, Crew and Playback cards (infocards.bs). -->
 <component name="DetailsScreen" extends="Group">
     <interface>
         <field id="params" type="assocarray" onChange="onParams" />
@@ -25,6 +26,8 @@
     <script type="text/brightscript" uri="pkg:/source/shared/quality.bs" />
     <script type="text/brightscript" uri="pkg:/source/shared/tracks.bs" />
     <script type="text/brightscript" uri="pkg:/source/shared/titlepage.bs" />
+    <script type="text/brightscript" uri="pkg:/source/shared/playerosd.bs" />
+    <script type="text/brightscript" uri="pkg:/source/shared/infocards.bs" />
     <script type="text/brightscript" uri="pkg:/source/shared/cardmenu.bs" />
     <script type="text/brightscript" uri="pkg:/source/shared/seasonactions.bs" />
     <!-- Theme music -->

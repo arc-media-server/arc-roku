@@ -3,7 +3,7 @@
      Backdrops look) or a person's round picture, with two lines centred under it (the title, then the year, episode or
      what the row says, as arc-tv's captions), how far
      through it is (a thin bar on posters; on 16:9 pictures a resume strip: play mark, bar and minutes left, as on the
-     Apple TV), and, with focus, a white ring and a slight zoom, as arc-tv's. Sized by its row, which leaves room for the zoom. -->
+     Apple TV), or a title page's info card (style "info"), and, with focus, a white ring and a slight zoom, as arc-tv's. Sized by its row, which leaves room for the zoom. -->
 <component name="CardItem" extends="Group">
     <interface>
         <field id="itemContent" type="node" onChange="onContent" />
@@ -45,6 +45,13 @@
             <Rectangle id="track" color="0x00000099" visible="false" />
             <Rectangle id="bar" color="0xF5F5F7FF" visible="false" />
             <Poster id="tick" uri="pkg:/images/watched.png" width="40" height="40" visible="false" />
+            <!-- "info": a title page's About / Details / Crew / Playback card (infocards.bs), as the
+                 Apple TV's glass cards: a light translucent panel (Roku has no blur), its heading, then
+                 the overview or the label and value lines. -->
+            <Poster id="panel" uri="pkg:/images/panel.9.png" opacity="0.14" visible="false" />
+            <Label id="infoTitle" font="font:MediumBoldSystemFont" color="0xF0F4F4FF" visible="false" />
+            <Label id="infoBody" font="font:SmallestSystemFont" color="0xC6D0D0FF" wrap="true" visible="false" />
+            <LayoutGroup id="infoLines" layoutDirection="vert" itemSpacings="[10]" visible="false" />
             <!-- The focus ring: a white rounded edge just inside the picture (a nine-patch). -->
             <Poster id="edge" uri="pkg:/images/focus-ring.9.png" opacity="0" />
             <Label id="line1" font="font:SmallBoldSystemFont" color="0xF0F4F4FF" horizAlign="center" />

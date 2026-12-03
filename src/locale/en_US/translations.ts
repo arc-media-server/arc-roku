@@ -201,6 +201,10 @@
   <translation>Behind the scenes</translation>
 </message>
 <message>
+  <source>Bitrate</source>
+  <translation>Bitrate</translation>
+</message>
+<message>
   <source>Bottom</source>
   <translation>Bottom</translation>
 </message>
@@ -267,6 +271,10 @@
 <message>
   <source>Connection</source>
   <translation>Connection</translation>
+</message>
+<message>
+  <source>Content Rating</source>
+  <translation>Content Rating</translation>
 </message>
 <message>
   <source>Continue Watching</source>
@@ -345,6 +353,10 @@
   <translation>Couldn't update the queue. Try again.</translation>
 </message>
 <message>
+  <source>Crew</source>
+  <translation>Crew</translation>
+</message>
+<message>
   <source>Date added</source>
   <translation>Date added</translation>
 </message>
@@ -369,6 +381,14 @@
   <translation>Detailed logging turns off after two hours. Sending shares recent app events with this server’s admin.</translation>
 </message>
 <message>
+  <source>Details</source>
+  <translation>Details</translation>
+</message>
+<message>
+  <source>Directed by</source>
+  <translation>Directed by</translation>
+</message>
+<message>
   <source>Director</source>
   <translation>Director</translation>
 </message>
@@ -379,6 +399,10 @@
 <message>
   <source>Earlier</source>
   <translation>Earlier</translation>
+</message>
+<message>
+  <source>Edition</source>
+  <translation>Edition</translation>
 </message>
 <message>
   <source>End for everyone</source>
@@ -423,6 +447,10 @@
 <message>
   <source>Featurette</source>
   <translation>Featurette</translation>
+</message>
+<message>
+  <source>File</source>
+  <translation>File</translation>
 </message>
 <message>
   <source>File %1</source>
@@ -777,6 +805,10 @@
   <translation>Original</translation>
 </message>
 <message>
+  <source>Original title</source>
+  <translation>Original title</translation>
+</message>
+<message>
   <source>Outline only</source>
   <translation>Outline only</translation>
 </message>
@@ -869,6 +901,10 @@
   <translation>Producer</translation>
 </message>
 <message>
+  <source>Profile</source>
+  <translation>Profile</translation>
+</message>
+<message>
   <source>Profiles</source>
   <translation>Profiles</translation>
 </message>
@@ -925,6 +961,10 @@
   <translation>Release date</translation>
 </message>
 <message>
+  <source>Released</source>
+  <translation>Released</translation>
+</message>
+<message>
   <source>Remote</source>
   <translation>Remote</translation>
 </message>
@@ -975,6 +1015,10 @@
 <message>
   <source>Room code expires in %1 min</source>
   <translation>Room code expires in %1 min</translation>
+</message>
+<message>
+  <source>Runtime</source>
+  <translation>Runtime</translation>
 </message>
 <message>
   <source>Saving…</source>
@@ -1065,6 +1109,10 @@
   <translation>Sign Out of This Roku</translation>
 </message>
 <message>
+  <source>Size</source>
+  <translation>Size</translation>
+</message>
+<message>
   <source>Skip</source>
   <translation>Skip</translation>
 </message>
@@ -1119,6 +1167,10 @@
 <message>
   <source>Stereo</source>
   <translation>Stereo</translation>
+</message>
+<message>
+  <source>Studios</source>
+  <translation>Studios</translation>
 </message>
 <message>
   <source>Subtitle Background</source>
@@ -1359,6 +1411,10 @@
 <message>
   <source>Writer</source>
   <translation>Writer</translation>
+</message>
+<message>
+  <source>Written by</source>
+  <translation>Written by</translation>
 </message>
 <message>
   <source>Year</source>

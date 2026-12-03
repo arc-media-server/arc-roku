@@ -323,16 +323,19 @@ end function
 
 ' --- versions and chapters ---
 
+' formatSize: a file's size in bytes as "4.2 GB" (one decimal, the Play Version list and the title page's Playback card).
+function formatSize(bytes as dynamic) as string
+    if bytes = invalid or bytes <= 0 then return ""
+    tenths = Int(bytes / 1e8 + 0.5)
+    return (tenths \ 10).ToStr() + "." + (tenths mod 10).ToStr() + " GB"
+end function
+
 function versionName(v as object) as string
     res = ""
     if v.height <> invalid and v.height > 0
         if v.height >= 1700 or (v.width <> invalid and v.width >= 3200) then res = "4K" else res = v.height.ToStr() + "p"
     end if
-    size = ""
-    if v.size <> invalid and v.size > 0
-        tenths = Int(v.size / 1e8 + 0.5)
-        size = (tenths \ 10).ToStr() + "." + (tenths mod 10).ToStr() + " GB"
-    end if
+    size = formatSize(v.size)
     hdr = ""
     if v.hdr <> invalid then hdr = v.hdr
     codec = ""

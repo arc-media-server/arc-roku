@@ -1,0 +1,84 @@
+' The cards at the foot of a title's page, as the Apple TV app's: About (the title and its
+' overview), Details, Crew and Playback. Each is { kind, title, body, lines: [{ label, value }] };
+' a card with nothing to show is left out. (Arc's ratings are paused, so there's no Ratings card.)
+' `where` is { serverName, profileName }: Playback starts with where it plays.
+function infoCards(item as dynamic, where as object) as object
+    out = []
+    if item = invalid then return out
+    overview = valueString(item.overview)
+    if overview <> "" then out.Push({ kind: "about", title: valueString(item.title), body: overview, lines: [] })
+    details = infoLines([
+        [tr("Released"), infoReleased(item)],
+        [tr("Runtime"), infoRuntime(item)],
+        [tr("Content Rating"), valueString(item.content_rating)],
+        [tr("Genres"), joinNames(valueOr(item.genres, []))],
+        [tr("Original title"), infoOriginalTitle(item)],
+    ])
+    if details.Count() > 0 then out.Push({ kind: "details", title: tr("Details"), body: "", lines: details })
+    crew = infoLines([
+        [tr("Directed by"), joinNames(creditNames(item, "director", 3))],
+        [tr("Written by"), joinNames(creditNames(item, "writer", 3))],
+        [tr("Studios"), valueString(item.studio)],
+    ])
+    if crew.Count() > 0 then out.Push({ kind: "crew", title: tr("Crew"), body: "", lines: crew })
+    playback = infoPlaybackLines(item, where)
+    if playback.Count() > 0 then out.Push({ kind: "playback", title: tr("Playback"), body: "", lines: playback })
+    return out
+end function
+
+' infoLines keeps the [label, value] pairs that have a value.
+function infoLines(pairs as object) as object
+    out = []
+    for each p in pairs
+        if p[1] <> "" then out.Push({ label: p[0], value: p[1] })
+    end for
+    return out
+end function
+
+' The release date ("24 Oct 2008"), else the year.
+function infoReleased(item as object) as string
+    day = osdDay(valueString(item.release_date))
+    if day <> "" then return day
+    if item.year <> invalid and item.year > 0 then return item.year.ToStr()
+    return ""
+end function
+
+' A show's length is per episode, so a show has none.
+function infoRuntime(item as object) as string
+    if item.kind = "series" then return ""
+    if item.runtime_min <> invalid and item.runtime_min > 0 then return formatRuntime(item.runtime_min)
+    return ""
+end function
+
+function infoOriginalTitle(item as object) as string
+    original = valueString(item.original_title)
+    if original = valueString(item.title) then return ""
+    return original
+end function
+
+' Where and what it plays: the server and profile, then the file's quality in words, its
+' bitrate, size, edition and name (the file's name only, never its folders).
+function infoPlaybackLines(item as object, where as object) as object
+    pairs = [
+        [tr("Server"), valueString(where.serverName)],
+        [tr("Profile"), valueString(where.profileName)],
+    ]
+    file = qualityFile(item)
+    if file <> invalid
+        pairs.Push([tr("Quality"), qualityBadges(file).Join(" · ")])
+        pairs.Push([tr("Bitrate"), formatBitrate(file.bitrate)])
+        pairs.Push([tr("Size"), formatSize(file.size)])
+        pairs.Push([tr("Edition"), valueString(file.edition)])
+        name = ""
+        if valueString(file.path) <> "" then name = versionFilename(file)
+        pairs.Push([tr("File"), name])
+    end if
+    return infoLines(pairs)
+end function
+
+' formatBitrate: ffprobe's overall bitrate (bits a second) as "24.1 Mbps".
+function formatBitrate(bps as dynamic) as string
+    if bps = invalid or bps <= 0 then return ""
+    tenths = Int(bps / 1e5 + 0.5)
+    return tr("%1 Mbps").Replace("%1", (tenths \ 10).ToStr() + "." + (tenths mod 10).ToStr())
+end function
