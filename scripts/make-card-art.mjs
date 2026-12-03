@@ -9,6 +9,9 @@
 //   src/images/focus-ring.9.png  43x43    a nine-patch white ring with rounded corners, drawn
 //                                         inside a focused card; the 1 px black guides mark its
 //                                         one stretchable row and column
+//   src/images/panel.9.png       43x43    a nine-patch white rounded rectangle, filled, for the
+//                                         title page's About / Details / Crew / Playback cards
+//                                         (faded where it's used), with the cards' corners
 //
 // arc-tv's cards have 20 px corners at about 1.4 times this size, hence 16 here.
 
@@ -47,11 +50,20 @@ const ring = page(S + 2, S + 2,
   `${rounded(1 + RING, 1 + RING, S - 2 * RING, S - 2 * RING, RADIUS - RING)}c.fill();c.restore();` +
   `c.fillStyle='#000';c.fillRect(${mid},0,1,1);c.fillRect(0,${mid},1,1);`);
 
+// The panel: filled, with the cards' corners so the focus ring fits it.
+const PANEL_RADIUS = RADIUS;
+const P = 2 * PANEL_RADIUS + 9;
+const pmid = 1 + Math.floor(P / 2);
+const panel = page(P + 2, P + 2,
+  `c.fillStyle='#fff';${rounded(1, 1, P, P, PANEL_RADIUS)}c.fill();` +
+  `c.fillStyle='#000';c.fillRect(${pmid},0,1,1);c.fillRect(0,${pmid},1,1);`);
+
 const jobs = [
   { out: 'src/images/mask-poster.png', w: 220, h: 330, html: mask(220, 330) },
   { out: 'src/images/mask-thumb.png', w: 400, h: 225, html: mask(400, 225) },
   { out: 'src/images/mask-backdrop.png', w: 400, h: 300, html: mask(400, 300) },
   { out: 'src/images/focus-ring.9.png', w: S + 2, h: S + 2, html: ring },
+  { out: 'src/images/panel.9.png', w: P + 2, h: P + 2, html: panel },
 ];
 
 const browser = await chromium.launch();

@@ -18,6 +18,7 @@ sub Main()
     testQuality()
     testPreroll()
     testTitlePage()
+    testInfoCards()
     testPlayerOsd()
     testPerson()
     testSeasons()
@@ -428,6 +429,42 @@ sub testTitlePage()
     eq(joinNames(["A", "B"]), "A and B", "title page: two names")
     eq(joinNames([]), "", "title page: no names")
 end sub
+
+sub testInfoCards()
+    where = { serverName: "Scratch Arc", profileName: "Sam" }
+    movie = { kind: "movie", title: "Heat", original_title: "Heat", overview: "A heist.", year: 1995, release_date: "1995-12-15", runtime_min: 170,
+        content_rating: "R", genres: ["Action", "Crime"], studio: "Warner Bros.",
+        credits: [{ role: "director", name: "Michael Mann" }, { role: "writer", name: "Michael Mann" }],
+        files: [{ id: 7, path: "/media/films/Heat (1995)/Heat (1995).mkv", size: 25300000000, bitrate: 24060000, edition: "Director's Cut",
+            streams: [{ kind: "video", width: 3840, height: 1600, color_transfer: "smpte2084" }, { kind: "audio", codec: "truehd", channels: 8, profile: "TrueHD + Dolby Atmos", is_default: true }] }] }
+    cards = infoCards(movie, where)
+    kinds = []
+    for each c in cards
+        kinds.Push(c.kind)
+    end for
+    eq(kinds.Join("|"), "about|details|crew|playback", "info cards: About, Details, Crew, Playback")
+    eq(cards[0].title + ": " + cards[0].body, "Heat: A heist.", "info cards: About is the title and overview")
+    eq(infoPairs(cards[1]), "Released=15 Dec 1995|Runtime=2h 50m|Content Rating=R|Genres=Action and Crime", "info cards: Details, without an original title that's the same")
+    eq(infoPairs(cards[2]), "Directed by=Michael Mann|Written by=Michael Mann|Studios=Warner Bros.", "info cards: Crew")
+    eq(infoPairs(cards[3]), "Server=Scratch Arc|Profile=Sam|Quality=4K · HDR10 · TrueHD 7.1 · Atmos|Bitrate=24.1 Mbps|Size=25.3 GB|Edition=Director's Cut|File=Heat (1995).mkv", "info cards: Playback, with the file's name only")
+    show = { kind: "series", title: "Severance", original_title: "Severance", year: 2022, runtime_min: 50 }
+    cards = infoCards(show, { serverName: "", profileName: "" })
+    eq(cards.Count(), 1, "info cards: a show without an overview, crew or files has Details only")
+    eq(infoPairs(cards[0]), "Released=2022", "info cards: a show has no runtime, and the year stands in for a date")
+    eq(infoCards({ kind: "movie", title: "X" }, { serverName: "", profileName: "" }).Count(), 0, "info cards: nothing to show, no cards")
+    eq(infoPairs(infoCards({ kind: "movie", title: "Le Samouraï", original_title: "Le Samouraï", year: 1967 }, {})[0]), "Released=1967", "info cards: no original title when it matches")
+    eq(infoPairs(infoCards({ kind: "movie", title: "The Samurai", original_title: "Le Samouraï" }, {})[0]), "Original title=Le Samouraï", "info cards: a different original title")
+    eq(formatBitrate(0), "", "formatBitrate: none")
+    eq(formatSize(400000000), "0.4 GB", "formatSize: under a gigabyte")
+end sub
+
+function infoPairs(card as object) as string
+    out = []
+    for each l in card.lines
+        out.Push(l.label + "=" + l.value)
+    end for
+    return out.Join("|")
+end function
 
 sub testPlayerOsd()
     pieces = osdSegments([{ start_ms: 0 }, { start_ms: 4000 }, { start_ms: 8000 }], 12000)
