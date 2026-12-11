@@ -354,11 +354,12 @@ sub testBrowse()
     eq(playlists.cards[0].item.images.primary, "/a", "browseCards playlist cover")
     eq(browseStyle({ kind: "library", libraryKind: "videos" }), "thumb", "browseStyle home videos")
 
-    rows = searchRows({ movies: [{ id: "1" }], shows: [{ id: "2" }], episodes: [], people: [{ id: 9, name: "Ann", known_for: "director" }] })
-    eq(rows.Count(), 2, "searchRows leaves out empty kinds")
-    eq(rows[0].cards.Count(), 2, "searchRows joins films and shows")
-    eq(rows[1].cards[0].item.id, "9", "searchRows person id as text")
-    eq(rows[1].cards[0].line2, "Director", "searchRows person role")
+    rows = searchRows({ top_title_kind: "series", movies: [{ id: "1" }], shows: [{ id: "2" }], episodes: [], people: [{ id: 9, name: "Ann", known_for: "director" }] })
+    eq(rows.Count(), 3, "searchRows leaves out empty kinds")
+    eq(rows[0].cards[0].item.id, "2", "searchRows leads with strongest title type")
+    eq(rows[1].cards[0].item.id, "1", "searchRows keeps films and shows separate")
+    eq(rows[2].cards[0].item.id, "9", "searchRows person id as text")
+    eq(rows[2].cards[0].line2, "Director", "searchRows person role")
 end sub
 
 sub testPlaces()

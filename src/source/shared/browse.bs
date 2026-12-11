@@ -205,15 +205,17 @@ end function
 function searchRows(data as dynamic) as object
     rows = []
     if data = invalid then return rows
-    titles = []
-    for each key in ["movies", "shows"]
-        if data[key] <> invalid
-            for each it in data[key]
-                titles.Push({ item: it })
+    groups = [["movies", tr("Movies")], ["shows", tr("TV Shows")]]
+    if data.top_title_kind = "series" then groups = [groups[1], groups[0]]
+    for each group in groups
+        cards = []
+        if data[group[0]] <> invalid
+            for each it in data[group[0]]
+                cards.Push({ item: it })
             end for
         end if
+        if cards.Count() > 0 then rows.Push({ title: group[1], style: "poster", cards: cards })
     end for
-    if titles.Count() > 0 then rows.Push({ title: tr("Titles"), style: "poster", cards: titles })
     if data.episodes <> invalid and data.episodes.Count() > 0
         eps = []
         for each it in data.episodes
