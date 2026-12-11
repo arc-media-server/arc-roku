@@ -63,6 +63,7 @@ sub load()
     if m.library <> invalid
         m.generation = CreateObject("roDateTime").AsSeconds().ToStr() + Rnd(100000).ToStr()
         callApi("GET", "/libraries/" + valueString(m.library.id) + "/recommended", invalid, "onRecommended", m.generation)
+        callApi("GET", "/me/prefs", invalid, "onPrefs", m.generation)
         return
     end if
     m.prefs = invalid
@@ -85,7 +86,7 @@ sub onPrefs(event as object)
     if res.tag <> m.generation then return
     m.prefs = {}
     if res.ok and res.data <> invalid then m.prefs = res.data
-    resolve()
+    if m.library = invalid then resolve()
 end sub
 
 sub onLibraries(event as object)
@@ -348,6 +349,8 @@ sub onSelected()
     ' An episode opens its show's page, landing on that episode (as Plex and Arc's other apps).
     if c.hasField("roomId")
         m.top.action = { go: "together", roomId: c.roomId }
+    else if c.inContinue and m.prefs <> invalid and m.prefs.play_from_continue = true and c.available and (c.kind = "movie" or c.kind = "episode")
+        m.top.action = { go: "play", id: c.itemId, startMs: c.resumeMs, title: c.title, subtitle: c.line2 }
     else if c.kind = "episode" and c.parentId <> ""
         m.top.action = { go: "open", id: c.parentId, episodeId: c.itemId }
     else
